@@ -529,13 +529,78 @@ DRB.InsertMainBodyContent = function () {
  * Main function called by the Index
  */
 DRB.Initialize = async function () {
-    // DRB Version
-    var drbVersion = "1.0.0.43";
-    document.title = document.title + " " + drbVersion;
-    $("#" + DRB.DOM.VersionSpan.Id).html(drbVersion);
+    console.log('[DRB] ========== Initialize FUNCTION ENTRY ==========');
+    try {
+    console.log('[DRB] ========== Initialize START ==========');
+    console.log('[DRB] DRB object:', typeof DRB);
+    console.log('[DRB] Window object:', typeof window);
+    console.log('[DRB] jQuery:', typeof $);
+    console.log('[DRB] DRB.Settings:', typeof DRB.Settings);
+    console.log('[DRB] DRB.Utilities:', typeof DRB.Utilities);
+        // DRB Version
+        var drbVersion = "1.0.0.43";
+        console.log('[DRB] Version:', drbVersion);
+        document.title = document.title + " " + drbVersion;
+        $("#" + DRB.DOM.VersionSpan.Id).html(drbVersion);
 
-    // localStorage
-    DRB.Settings.LocalStorageAvailable = DRB.Utilities.LocalStorageAvailable();
+        // localStorage
+        DRB.Settings.LocalStorageAvailable = DRB.Utilities.LocalStorageAvailable();
+        console.log('[DRB] LocalStorage available:', DRB.Settings.LocalStorageAvailable);
+
+    // #region PPTB (PowerPlatform Toolbox)
+    DRB.Settings.PPTBContext = false;
+    console.log('[DRB] Checking for PPTB environment...');
+    console.log('[DRB] window.toolboxAPI:', typeof window.toolboxAPI);
+    console.log('[DRB] window.dataverseAPI:', typeof window.dataverseAPI);
+    
+    if (typeof window.toolboxAPI !== 'undefined' && typeof window.dataverseAPI !== 'undefined') {
+        console.log('[DRB] PPTB APIs detected, initializing...');
+        try {
+            DRB.UI.ShowLoading("Connecting to PowerPlatform Toolbox...");
+            var connection = await window.toolboxAPI.connections.getActiveConnection();
+            console.log('[DRB] Active connection:', connection);
+            console.log('[DRB] Connection type:', typeof connection);
+            console.log('[DRB] Connection keys:', connection ? Object.keys(connection) : 'null');
+            console.log('[DRB] Connection.url:', connection ? connection.url : 'N/A');
+            console.log('[DRB] Connection.apiUrl:', connection ? connection.apiUrl : 'N/A');
+            
+            if (connection && (connection.apiUrl || connection.url)) {
+                var connectionUrl = connection.apiUrl || connection.url;
+                DRB.Settings.PPTBUrl = connectionUrl.replace(/\/$/, ""); // clean url from trailing slash
+                DRB.Settings.PPTBVersion = "9.2"; // Default to latest version
+                DRB.Settings.PPTBContext = true;
+                console.log('[DRB] PPTB Context initialized');
+                console.log('[DRB] PPTB URL:', DRB.Settings.PPTBUrl);
+                console.log('[DRB] PPTB Version:', DRB.Settings.PPTBVersion);
+                
+                // Subscribe to connection changes
+                window.toolboxAPI.events.on(function(event, payload) {
+                    console.log('[DRB] PPTB Event:', payload.event, payload);
+                    if (payload.event === 'connection:updated' || payload.event === 'connection:activated') {
+                        // Reload the page when connection changes
+                        location.reload();
+                    }
+                });
+                
+                DRB.UI.HideLoading();
+            } else {
+                console.warn('[DRB] No active connection found');
+                DRB.UI.HideLoading();
+                await window.toolboxAPI.utils.showNotification({
+                    title: 'Connection Required',
+                    body: 'Please connect to a Dataverse environment to use Dataverse REST Builder',
+                    type: 'warning',
+                    duration: 0
+                });
+            }
+        } catch (error) {
+            console.error("[DRB] PPTB initialization error:", error);
+            DRB.UI.HideLoading();
+        }
+    } else {
+        console.log('[DRB] Not running in PPTB environment');
+    }
+    // #endregion
 
     // #region XTB
     DRB.Settings.XTBContext = false;
@@ -623,5 +688,10 @@ DRB.Initialize = async function () {
 
     // Complete Initialize
     DRB.Logic.CompleteInitialize();
+    console.log('[DRB] ========== Initialize END ==========');
+    } catch (error) {
+        console.error('[DRB] Initialize ERROR:', error);
+        throw error;
+    }
 }
 // #endregion

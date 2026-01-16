@@ -1,0 +1,77 @@
+{
+	"name": "@mohsinonxrm/pptb-drb",
+	"version": "1.0.43",
+	"displayName": "Dataverse REST Builder",
+	"description": "Create and execute requests against the Dataverse Web API endpoint. Build queries, test operations, and generate code for various platforms.",
+	"main": "index.html",
+	"author": "Mohsin On xRM",
+	"contributors": [
+		{
+			"name": "Mohsin On xRM",
+			"url": "https://github.com/mohsinonxrm"
+		},
+		{
+			"name": "Guido Preite",
+			"url": "https://github.com/GuidoPreite"
+		}
+	],
+	"icon": "img/drb_icon.png",
+	"keywords": [
+		"powerplatform",
+		"dataverse",
+		"rest",
+		"api",
+		"toolbox",
+		"webapi",
+		"odata",
+		"fetchxml"
+	],
+	"cspExceptions": {
+		"connect-src": [
+			"https://*.dynamics.com",
+			"https://*.crm.dynamics.com",
+			"https://*.crm2.dynamics.com",
+			"https://*.crm3.dynamics.com",
+			"https://*.crm4.dynamics.com",
+			"https://*.crm5.dynamics.com",
+			"https://*.crm6.dynamics.com",
+			"https://*.crm7.dynamics.com",
+			"https://*.crm8.dynamics.com",
+			"https://*.crm9.dynamics.com",
+			"https://*.crm10.dynamics.com",
+			"https://*.crm11.dynamics.com",
+			"https://*.crm12.dynamics.com"
+		],
+		"script-src": [
+			"https://cdn.jsdelivr.net",
+			"'unsafe-eval'",
+			"blob:"
+		],
+		"worker-src": [
+			"blob:"
+		],
+		"style-src": [
+			"https://cdn.jsdelivr.net",
+			"'unsafe-inline'"
+		]
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/mohsinonxrm/DRB"
+	},
+	"homepage": "https://github.com/mohsinonxrm/DRB",
+	"license": "MIT",
+	"categories": [
+		"development",
+		"utilities"
+	],
+	"scripts": {
+		"clean": "if exist dist rmdir /s /q dist",
+		"prebuild": "npm run clean",
+		"build": "node build.js",
+		"postbuild": "echo Build complete! Files are in the dist folder."
+	},
+	"devDependencies": {
+		"fs-extra": "^11.2.0"
+	}
+}
